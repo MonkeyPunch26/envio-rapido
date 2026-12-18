@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_envio" model="ir.ui.view">
+        <field name="name">stock.picking.form.envio</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Datos de envío" name="envio">
+                    <group>
+                        <group>
+                            <field name="envio_nombre"/>
+                            <field name="envio_rut"/>
+                            <field name="envio_telefono"/>
+                        </group>
+                        <group>
+                            <field name="envio_direccion"/>
+                            <field name="envio_comuna"/>
+                            <field name="envio_region"/>
+                        </group>
+                    </group>
+                    <field name="envio_notas"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

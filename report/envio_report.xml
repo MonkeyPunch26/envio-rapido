@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_envio_100x150" model="report.paperformat">
+        <field name="name">Etiqueta envío 100x150</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_width">100</field>
+        <field name="page_height">150</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <!-- También queda en Imprimir dentro de cualquier transferencia, para reimprimir -->
+    <record id="action_report_etiqueta_envio" model="ir.actions.report">
+        <field name="name">Etiqueta de envío 100x150</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">envio_rapido.report_etiqueta_envio</field>
+        <field name="report_file">envio_rapido.report_etiqueta_envio</field>
+        <field name="paperformat_id" ref="paperformat_envio_100x150"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_etiqueta_envio">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <div t-att-style="'width:100%;padding:12px 14px;box-sizing:border-box;font-family:Arial,sans-serif;' + ('' if o_first else 'page-break-before:always;')">
+                    <!-- Remitente -->
+                    <div style="border-bottom:1px solid #000;padding-bottom:2mm;font-size:9pt;">
+                        <b>REMITENTE:</b> <span t-field="o.company_id.name"/><br/>
+                        <span t-esc="o.company_id.street or ''"/>
+                        <t t-if="o.company_id.city">, <span t-esc="o.company_id.city"/></t>
+                        <t t-if="o.company_id.phone"> · Tel: <span t-esc="o.company_id.phone"/></t>
+                    </div>
+
+                    <!-- Destinatario -->
+                    <div style="border:2px solid #000;margin-top:3mm;padding:3mm;">
+                        <div style="font-size:9pt;font-weight:bold;">DESTINATARIO</div>
+                        <div style="font-size:16pt;font-weight:bold;line-height:1.15;" t-esc="o.envio_nombre or o.partner_id.name"/>
+                        <div style="font-size:11pt;">RUT: <b t-esc="o.envio_rut"/></div>
+                        <div style="font-size:12pt;margin-top:2mm;line-height:1.2;" t-esc="o.envio_direccion"/>
+                        <div style="font-size:14pt;font-weight:bold;" t-esc="o.envio_comuna"/>
+                        <div t-if="o.envio_region" style="font-size:11pt;" t-esc="o.envio_region"/>
+                        <div t-if="o.envio_telefono" style="font-size:11pt;margin-top:1mm;">Tel: <span t-esc="o.envio_telefono"/></div>
+                    </div>
+
+                    <!-- Código de la salida -->
+                    <div style="text-align:center;margin-top:4mm;border-top:1px solid #000;padding-top:3mm;">
+                        <img t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=600&amp;height=120&amp;humanreadable=0' % o.name"
+                             style="width:85%;height:16mm;"/>
+                        <div style="font-size:10pt;">
+                            <span t-esc="o.name"/> · <span t-esc="o.date_done and o.date_done.strftime('%d-%m-%Y')"/>
+                        </div>
+                    </div>
+
+                    <!-- Contenido -->
+                    <div style="margin-top:3mm;font-size:9pt;">
+                        <b>CONTENIDO:</b>
+                        <table style="width:100%;border-collapse:collapse;margin-top:1mm;">
+                            <t t-foreach="o.move_ids" t-as="m">
+                                <tr style="border-bottom:1px dotted #888;">
+                                    <td t-esc="m.product_id.display_name"/>
+                                    <td style="text-align:right;white-space:nowrap;">
+                                        <t t-esc="'%g' % m.product_uom_qty"/> <t t-esc="m.product_uom.name"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </table>
+                        <div t-if="o.envio_notas" style="margin-top:2mm;"><b>Notas:</b> <span t-esc="o.envio_notas"/></div>
+                    </div>
+
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
